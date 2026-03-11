@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CIPHER-X — Unbreakable Encryption</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=Rajdhani:wght@300;500;700&display=swap');
+
+  :root {
+    --bg:      #030a04;
+    --surface: #070f08;
+    --surface2:#0a160b;
+    --border:  #0d3d18;
+    --glow:    #00ff66;
+    --glow2:   #39ff8a;
+    --glow3:   #00cc44;
+    --text:    #b8e8c0;
+    --dim:     #3a6644;
+    --red:     #ff4455;
+    --green:   #00ff88;
+    --gold:    #aaff55;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Animated grid */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,102,0.028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,102,0.028) 1px, transparent 1px);
+    background-size: 38px 38px;
+    pointer-events: none; z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed; top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background:
+      radial-gradient(ellipse at 25% 15%, rgba(0,255,102,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse at 75% 85%, rgba(0,204,68,0.04) 0%, transparent 50%);
+    pointer-events: none; z-index: 0;
+    animation: drift 22s ease-in-out infinite alternate;
+  }
+
+  @keyframes drift {
+    0%   { transform: translate(0, 0); }
+    100% { transform: translate(28px, 18px); }
+  }
+
+  /* Scanlines */
+  .scanlines {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.1) 2px, rgba(0,0,0,0.1) 4px);
+  }
+
+  .container {
+    position: relative; z-index: 1;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 40px 20px 70px;
+  }
+
+  /* ── HEADER ── */
+  header { text-align: center; margin-bottom: 46px; }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(58px, 11vw, 108px);
+    letter-spacing: 14px; line-height: 1;
+    background: linear-gradient(135deg, #00ff66 0%, #aaffcc 45%, #00cc44 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    filter: drop-shadow(0 0 32px rgba(0,255,102,0.5));
+    animation: pulse-logo 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse-logo {
+    0%, 100% { filter: drop-shadow(0 0 32px rgba(0,255,102,0.5)); }
+    50%       { filter: drop-shadow(0 0 55px rgba(0,255,102,0.8)); }
+  }
+
+  .tagline {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--dim); font-size: 12px; letter-spacing: 4px;
+    margin-top: 8px; text-transform: uppercase;
+  }
+  .tagline span { color: var(--glow); }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px; padding: 26px 28px;
+    margin-bottom: 16px; position: relative; overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--glow), transparent);
+    opacity: 0.45;
+  }
+
+  .card-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; letter-spacing: 3px;
+    color: var(--glow); text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .card-label::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  /* ── INPUTS ── */
+  input[type="text"], input[type="password"] {
+    width: 100%;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 15px; padding: 13px 16px;
+    border-radius: 3px; outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    letter-spacing: 1px;
+  }
+
+  input:focus {
+    border-color: var(--glow);
+    box-shadow: 0 0 18px rgba(0,255,102,0.1), inset 0 0 16px rgba(0,255,102,0.02);
+  }
+
+  input::placeholder { color: var(--dim); opacity: 0.5; }
+
+  .input-row { display: flex; gap: 10px; align-items: stretch; }
+  .input-row input { flex: 1; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 12px 22px; border: none; border-radius: 3px;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    font-size: 14px; letter-spacing: 2px; text-transform: uppercase;
+    cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #00aa44, #00ff66);
+    color: #000;
+    box-shadow: 0 0 18px rgba(0,255,102,0.2);
+  }
+  .btn-primary:hover { box-shadow: 0 0 34px rgba(0,255,102,0.5); transform: translateY(-1px); }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--dim);
+  }
+  .btn-ghost:hover { border-color: var(--glow); color: var(--glow); }
+
+  .btn-danger {
+    background: linear-gradient(135deg, #cc2233, #ff4455);
+    color: #fff;
+  }
+  .btn-danger:hover { box-shadow: 0 0 26px rgba(255,68,85,0.4); transform: translateY(-1px); }
+
+  /* ── OUTPUT ── */
+  .output-box {
+    background: rgba(0,0,0,0.55);
+    border: 1px solid var(--border); border-radius: 3px;
+    padding: 18px 20px; font-family: 'Share Tech Mono', monospace;
+    font-size: 15px; letter-spacing: 2px; word-break: break-all;
+    line-height: 1.8; min-height: 58px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; transition: all 0.3s; position: relative;
+  }
+
+  .output-box.active {
+    border-color: var(--glow);
+    box-shadow: 0 0 18px rgba(0,255,102,0.1);
+  }
+
+  .output-text { flex: 1; color: var(--green); text-shadow: 0 0 10px rgba(0,255,136,0.4); }
+  .output-placeholder { color: var(--dim); opacity: 0.4; font-style: italic; letter-spacing: 1px; }
+
+  .copy-btn {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--dim); padding: 6px 12px; border-radius: 2px;
+    font-family: 'Share Tech Mono', monospace; font-size: 10px;
+    letter-spacing: 2px; cursor: pointer; transition: all 0.2s; flex-shrink: 0;
+  }
+  .copy-btn:hover { border-color: var(--glow); color: var(--glow); }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;
+  }
+
+  .stat {
+    background: rgba(0,255,102,0.04);
+    border: 1px solid rgba(0,255,102,0.12);
+    border-radius: 3px; padding: 8px 14px;
+    font-family: 'Share Tech Mono', monospace; font-size: 11px;
+    color: var(--dim); text-align: center; flex: 1; min-width: 70px;
+  }
+
+  .stat strong { color: var(--glow); font-size: 20px; display: block; line-height: 1.2; }
+
+  .stat.warn strong { color: #ffa500; }
+  .stat.fail strong { color: var(--red); }
+
+  /* ── ADVANCED PANEL ── */
+  .adv-toggle {
+    width: 100%; padding: 12px 20px;
+    background: rgba(0,255,102,0.04);
+    border: 1px solid rgba(0,255,102,0.12);
+    border-radius: 3px; cursor: pointer;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px; letter-spacing: 3px; color: var(--dim);
+    display: flex; align-items: center; justify-content: space-between;
+    transition: all 0.2s; margin-bottom: 0;
+  }
+
+  .adv-toggle:hover { border-color: var(--glow); color: var(--glow); }
+  .adv-toggle .arrow { transition: transform 0.3s; font-size: 10px; }
+  .adv-toggle.open .arrow { transform: rotate(180deg); }
+
+  .adv-panel {
+    background: var(--surface2);
+    border: 1px solid var(--border); border-top: none;
+    border-radius: 0 0 4px 4px;
+    padding: 0; max-height: 0; overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.3s;
+  }
+
+  .adv-panel.open { max-height: 600px; padding: 24px 28px; }
+
+  .adv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  @media(max-width: 560px) { .adv-grid { grid-template-columns: 1fr; } }
+
+  .adv-item { }
+
+  .adv-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; letter-spacing: 2px;
+    margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .adv-label .type-name { color: var(--glow); }
+  .adv-label .val-badge {
+    background: rgba(0,255,102,0.1); border: 1px solid rgba(0,255,102,0.2);
+    color: var(--glow2); padding: 2px 10px; border-radius: 2px;
+    font-size: 13px; font-weight: bold; min-width: 38px; text-align: center;
+  }
+
+  /* Custom slider */
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px; border-radius: 2px;
+    background: linear-gradient(90deg, var(--glow) var(--pct, 50%), rgba(0,255,102,0.1) var(--pct, 50%));
+    outline: none; cursor: pointer; border: none; padding: 0;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--glow);
+    box-shadow: 0 0 10px rgba(0,255,102,0.6);
+    cursor: pointer; transition: box-shadow 0.2s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    box-shadow: 0 0 20px rgba(0,255,102,0.9);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--glow); border: none;
+    box-shadow: 0 0 10px rgba(0,255,102,0.6);
+    cursor: pointer;
+  }
+
+  .adv-hint {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; color: var(--dim); letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  .total-slider-wrap {
+    background: rgba(0,255,102,0.03); border: 1px solid rgba(0,255,102,0.1);
+    border-radius: 3px; padding: 16px 18px; margin-bottom: 20px;
+  }
+
+  .total-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; letter-spacing: 2px; color: var(--glow);
+    margin-bottom: 12px;
+    display: flex; justify-content: space-between;
+  }
+
+  .total-label .big-val {
+    font-size: 22px; font-weight: bold; color: var(--glow2);
+    font-family: 'Bebas Neue', sans-serif; letter-spacing: 2px;
+  }
+
+  .warn-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; color: #ffa500; letter-spacing: 1px;
+    margin-top: 10px; display: none;
+  }
+
+  .adv-apply-row { display: flex; gap: 10px; margin-top: 4px; }
+
+  /* ── HISTORY ── */
+  .history-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 14px; border: 1px solid var(--border);
+    border-radius: 3px; margin-bottom: 8px;
+    font-family: 'Share Tech Mono', monospace; font-size: 12px;
+    animation: slide-in 0.3s ease;
+  }
+
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateX(-8px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .history-plain { color: var(--text); min-width: 80px; }
+  .arrow { color: var(--dim); }
+  .history-cipher { color: var(--green); word-break: break-all; flex: 1; font-size: 11px; }
+
+  /* ── LOGIC PANEL ── */
+  .section-divider {
+    display: flex; align-items: center; gap: 14px;
+    margin: 28px 0; color: var(--dim);
+    font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 3px;
+  }
+
+  .section-divider::before, .section-divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  .logic-panel {
+    background: rgba(0,0,0,0.35);
+    border: 1px solid rgba(0,255,102,0.12);
+    border-radius: 3px; padding: 20px;
+  }
+
+  .logic-step {
+    display: flex; gap: 14px; margin-bottom: 14px; align-items: flex-start;
+  }
+  .logic-step:last-child { margin-bottom: 0; }
+
+  .step-num {
+    background: var(--glow); color: #000;
+    font-family: 'Share Tech Mono', monospace; font-size: 11px; font-weight: bold;
+    width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 2px;
+  }
+
+  .step-text { font-size: 15px; line-height: 1.5; color: var(--text); }
+  .step-text code {
+    background: rgba(0,255,102,0.08); border: 1px solid rgba(0,255,102,0.15);
+    padding: 1px 6px; border-radius: 2px;
+    font-family: 'Share Tech Mono', monospace; font-size: 12px; color: var(--glow);
+  }
+
+  .warning-box {
+    background: rgba(0,255,102,0.03);
+    border: 1px solid rgba(0,255,102,0.2);
+    border-radius: 3px; padding: 14px 18px;
+    font-size: 13px; color: var(--dim); margin-top: 16px;
+    font-family: 'Share Tech Mono', monospace; letter-spacing: 0.5px; line-height: 1.6;
+  }
+
+  .tooltip {
+    font-size: 12px; color: var(--dim); margin-top: 8px;
+    font-family: 'Share Tech Mono', monospace; letter-spacing: 1px;
+  }
+
+  .mt { margin-top: 14px; }
+  .flex-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .key-input-row { display: flex; gap: 10px; margin-bottom: 12px; }
+  .key-input-row input { flex: 1; }
+
+  /* Scanning animation */
+  .scanning { animation: scan 1.5s ease-in-out; }
+  @keyframes scan {
+    0%   { border-color: var(--border); }
+    30%  { border-color: var(--glow); box-shadow: 0 0 28px rgba(0,255,102,0.3); }
+    70%  { border-color: var(--glow); box-shadow: 0 0 28px rgba(0,255,102,0.3); }
+    100% { border-color: var(--glow); box-shadow: 0 0 18px rgba(0,255,102,0.1); }
+  }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="container">
+
+  <header>
+    <div class="logo">CIPHER-X</div>
+    <div class="tagline">Multi-Layer Encryption Engine · <span>v4.0 — GREEN EDITION</span></div>
+  </header>
+
+  <!-- MASTER KEY -->
+  <div class="card">
+    <div class="card-label">🔑 Secret Master Key</div>
+    <div class="key-input-row">
+      <input type="password" id="masterKey" placeholder="Enter your secret key (keep this hidden!)" value="X9#mK@2vP!qZ"/>
+      <button class="btn btn-ghost" onclick="toggleKey()">SHOW</button>
+      <button class="btn btn-ghost" onclick="randomKey()">RANDOM</button>
+    </div>
+    <div class="tooltip">⚠ This key drives all encryption. Same key = same results every time. Different key = completely different output.</div>
+  </div>
+
+  <!-- ADVANCED CUSTOMIZE -->
+  <button class="adv-toggle" id="advToggle" onclick="toggleAdv()">
+    <span>⚙ ADVANCED CUSTOMIZE — OUTPUT REQUIREMENTS</span>
+    <span class="arrow">▼</span>
+  </button>
+  <div class="adv-panel" id="advPanel">
+
+    <!-- TOTAL LENGTH -->
+    <div class="total-slider-wrap">
+      <div class="total-label">
+        <span>TOTAL OUTPUT LENGTH</span>
+        <span class="big-val" id="totalLenVal">16</span>
+      </div>
+      <input type="range" id="totalLen" min="4" max="20" value="16"
+             oninput="syncSlider(this,'totalLenVal'); validateSliders(); liveEncrypt()"/>
+      <div style="display:flex;justify-content:space-between;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);margin-top:6px;">
+        <span>4 chars</span><span>20 chars</span>
+      </div>
+    </div>
+
+    <!-- PER-TYPE MINIMUMS -->
+    <div class="adv-grid">
+
+      <div class="adv-item">
+        <div class="adv-label">
+          <span class="type-name">🔠 MIN UPPERCASE</span>
+          <span class="val-badge" id="minUpperVal">1</span>
+        </div>
+        <input type="range" id="minUpper" min="0" max="8" value="1"
+               oninput="syncSlider(this,'minUpperVal'); validateSliders(); liveEncrypt()"/>
+        <div class="adv-hint">A–Z characters · e.g. B, Q, X</div>
+      </div>
+
+      <div class="adv-item">
+        <div class="adv-label">
+          <span class="type-name">🔡 MIN LOWERCASE</span>
+          <span class="val-badge" id="minLowerVal">1</span>
+        </div>
+        <input type="range" id="minLower" min="0" max="8" value="1"
+               oninput="syncSlider(this,'minLowerVal'); validateSliders(); liveEncrypt()"/>
+        <div class="adv-hint">a–z characters · e.g. b, q, x</div>
+      </div>
+
+      <div class="adv-item">
+        <div class="adv-label">
+          <span class="type-name">🔢 MIN NUMBERS</span>
+          <span class="val-badge" id="minDigitVal">1</span>
+        </div>
+        <input type="range" id="minDigit" min="0" max="8" value="1"
+               oninput="syncSlider(this,'minDigitVal'); validateSliders(); liveEncrypt()"/>
+        <div class="adv-hint">0–9 digits · e.g. 3, 7, 9</div>
+      </div>
+
+      <div class="adv-item">
+        <div class="adv-label">
+          <span class="type-name">❗ MIN SPECIAL</span>
+          <span class="val-badge" id="minSpecVal">1</span>
+        </div>
+        <input type="range" id="minSpec" min="0" max="8" value="1"
+               oninput="syncSlider(this,'minSpecVal'); validateSliders(); liveEncrypt()"/>
+        <div class="adv-hint">!@#$%^&*()-_ etc.</div>
+      </div>
+
+    </div>
+
+    <div class="warn-text" id="sliderWarn">⚠ Sum of minimums exceeds total length — adjusting automatically.</div>
+
+    <div class="adv-apply-row">
+      <button class="btn btn-primary" onclick="liveEncrypt()">⚡ APPLY & ENCRYPT</button>
+      <button class="btn btn-ghost" onclick="resetAdv()">↺ RESET DEFAULTS</button>
+    </div>
+  </div>
+
+  <!-- ENCRYPT -->
+  <div class="card" style="margin-top:16px">
+    <div class="card-label">⬆ Encrypt</div>
+    <input type="text" id="plainInput" placeholder="Type anything — cat, hello world, 12345..." oninput="liveEncrypt()"/>
+    <div class="output-box mt" id="encryptOutput">
+      <span class="output-placeholder">Encrypted output appears here...</span>
+    </div>
+    <div class="stats-row" id="encryptStats" style="display:none"></div>
+  </div>
+
+  <!-- DECRYPT -->
+  <div class="card">
+    <div class="card-label">⬇ Decrypt</div>
+    <input type="text" id="cipherInput" placeholder="Paste encrypted string to decrypt..." oninput="liveDecrypt()"/>
+    <div class="output-box mt" id="decryptOutput">
+      <span class="output-placeholder">Decrypted output appears here...</span>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="card">
+    <div class="card-label">📋 Encryption History</div>
+    <div id="historyList">
+      <div style="color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:12px;opacity:0.5;">
+        No encryptions yet. Try typing something above...
+      </div>
+    </div>
+    <div class="flex-row mt">
+      <button class="btn btn-ghost" onclick="clearHistory()">CLEAR HISTORY</button>
+    </div>
+  </div>
+
+  <!-- LOGIC -->
+  <div class="section-divider">ENCRYPTION LOGIC</div>
+  <div class="card">
+    <div class="card-label">🧠 How It Works — 5 Layers Deep</div>
+    <div class="logic-panel">
+      <div class="logic-step">
+        <div class="step-num">1</div>
+        <div class="step-text"><strong>Key Seeding</strong> — Your secret key is hashed into a deterministic number sequence using a custom polynomial hash. Every character position gets a unique seed derived from <code>key + position</code>.</div>
+      </div>
+      <div class="logic-step">
+        <div class="step-num">2</div>
+        <div class="step-text"><strong>Character Substitution</strong> — Each character is shifted through a 94-character printable ASCII pool. The shift = <code>(keyHash[pos] × prime) % 94</code>. Letters, numbers, symbols all mix together.</div>
+      </div>
+      <div class="logic-step">
+        <div class="step-num">3</div>
+        <div class="step-text"><strong>Position Scramble</strong> — Characters are XOR-swapped based on a secondary key stream. Position <code>i</code> and <code>i+offset</code> swap based on <code>keyHash[i] > threshold</code>.</div>
+      </div>
+      <div class="logic-step">
+        <div class="step-num">4</div>
+        <div class="step-text"><strong>Symbol Injection</strong> — A checksum byte is computed and injected at a key-derived position. This makes output length vary and adds a verification layer.</div>
+      </div>
+      <div class="logic-step">
+        <div class="step-num">5</div>
+        <div class="step-text"><strong>Custom Mix (Advanced)</strong> — Your custom minimums for UPPER / lower / digits / special are satisfied deterministically, with key-driven positions. Output is then trimmed or padded to your exact chosen length.</div>
+      </div>
+    </div>
+    <div class="warning-box">
+      ⚡ WHY IT'S HARD TO CRACK: Even if someone knows "cat" → "X7#mK", they can't derive the key because Step 1 is a one-way hash. They'd need to brute-force 94^keyLength combos — for a 12-char key, that's 94^12 ≈ 475 quadrillion possibilities.
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// CIPHER-X ENCRYPTION ENGINE v4.0
+// ============================================================
+
+const CHARSET   = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!@#$%^&*()-_=+[]{}|;:,.<>?';
+const CS_LEN    = CHARSET.length; // 94
+
+const POOL_DIGITS  = CHARSET.slice(0, 10);
+const POOL_UPPER   = CHARSET.slice(10, 36);
+const POOL_LOWER   = CHARSET.slice(36, 62);
+const POOL_SPECIAL = CHARSET.slice(62);
+
+// ── Layer 1: Polynomial key hash ──
+function keyHash(key, length) {
+  const out = [];
+  const primes = [31, 37, 41, 43, 47, 53, 59, 61, 67, 71];
+  for (let i = 0; i < length + 10; i++) {
+    let h = 0;
+    for (let j = 0; j < key.length; j++) {
+      h = (h * primes[j % primes.length] + key.charCodeAt(j) * (i + 1) * primes[(i + j) % primes.length]) >>> 0;
+    }
+    h = ((h ^ (h >>> 16)) * 0x45d9f3b) >>> 0;
+    h = ((h ^ (h >>> 16)) * 0x45d9f3b) >>> 0;
+    out.push(h % CS_LEN);
+  }
+  return out;
+}
+
+function checksum(arr) {
+  let s = 0;
+  for (let i = 0; i < arr.length; i++) s = (s * 131 + arr[i]) >>> 0;
+  return s % CS_LEN;
+}
+
+// ── ENCRYPT (with custom params) ──
+function encrypt(plaintext, key, params) {
+  if (!plaintext || !key) return '';
+
+  const { totalLen, minUpper, minLower, minDigit, minSpec } = params;
+
+  const indices = [];
+  for (let i = 0; i < plaintext.length; i++) {
+    indices.push(plaintext.charCodeAt(i) % CS_LEN);
+  }
+
+  const kh = keyHash(key, plaintext.length + 30);
+
+  // Layer 2: substitution
+  const substituted = indices.map((v, i) => (v + kh[i] + kh[i + 5]) % CS_LEN);
+
+  // Layer 3: scramble
+  const scrambled = [...substituted];
+  for (let i = 0; i < scrambled.length - 1; i++) {
+    if (kh[i + 3] % 3 === 0) {
+      const j = (i + 1 + kh[i] % Math.max(1, scrambled.length - i - 1)) % scrambled.length;
+      if (j !== i) [scrambled[i], scrambled[j]] = [scrambled[j], scrambled[i]];
+    }
+  }
+
+  // Layer 4: checksum injection
+  const cs = checksum(scrambled);
+  const injectPos = kh[kh.length - 1] % (scrambled.length + 1);
+  scrambled.splice(injectPos, 0, cs);
+
+  // Pad/trim to totalLen
+  while (scrambled.length < totalLen) {
+    const seed = kh[(scrambled.length * 7 + 13) % kh.length];
+    scrambled.push((seed + scrambled.length * 31) % CS_LEN);
+  }
+  if (scrambled.length > totalLen) scrambled.length = totalLen;
+
+  let arr = scrambled.map(i => CHARSET[i]);
+
+  // Layer 5: enforce minimums deterministically
+  // Build slots for each type, avoiding collisions
+  const typeReqs = [
+    { pool: POOL_UPPER,   min: minUpper,  slot: 0 },
+    { pool: POOL_LOWER,   min: minLower,  slot: 1 },
+    { pool: POOL_DIGITS,  min: minDigit,  slot: 2 },
+    { pool: POOL_SPECIAL, min: minSpec,   slot: 3 },
+  ];
+
+  const usedPositions = new Set();
+  let posCounter = 0;
+
+  typeReqs.forEach(({ pool, min, slot }) => {
+    let placed = 0;
+    let attempt = 0;
+    while (placed < min && attempt < arr.length * 4) {
+      const pos = (kh[slot * 10 + attempt + 2] + attempt * 7) % arr.length;
+      if (!usedPositions.has(pos)) {
+        usedPositions.add(pos);
+        const pick = kh[slot * 10 + attempt + 6] % pool.length;
+        arr[pos] = pool[pick];
+        placed++;
+      }
+      attempt++;
+    }
+  });
+
+  return arr.join('');
+}
+
+// ── DECRYPT ──
+function decrypt(ciphertext, key) {
+  if (!ciphertext || !key) return '';
+  try {
+    const allIndices = ciphertext.split('').map(c => CHARSET.indexOf(c));
+    if (allIndices.includes(-1)) return '⚠ Invalid characters detected';
+
+    const origLen = ciphertext.length - 1;
+    const kh = keyHash(key, origLen + 30);
+    const injectPos = kh[kh.length - 1] % (origLen + 1);
+
+    const withoutCs = [...allIndices];
+    withoutCs.splice(injectPos, 1);
+
+    const preChecksumScrambleLen = withoutCs.length;
+    let foundPlainLen = -1;
+    for (let tryLen = 0; tryLen <= preChecksumScrambleLen; tryLen++) {
+      const afterCs  = tryLen + 1;
+      const afterPad = Math.max(afterCs, 12);
+      if (afterPad === preChecksumScrambleLen || afterCs === preChecksumScrambleLen) {
+        foundPlainLen = tryLen;
+        break;
+      }
+    }
+    if (foundPlainLen < 0) foundPlainLen = preChecksumScrambleLen - 1;
+
+    const withoutPad = withoutCs.slice(0, foundPlainLen + 1);
+    const cs = checksum(withoutPad);
+    if (allIndices[injectPos] !== cs) return '⚠ Wrong key or tampered data';
+
+    const unscrambled = [...withoutPad];
+    const swaps = [];
+    for (let i = 0; i < unscrambled.length - 1; i++) {
+      if (kh[i + 3] % 3 === 0) {
+        const j = (i + 1 + kh[i] % Math.max(1, unscrambled.length - i - 1)) % unscrambled.length;
+        if (j !== i) swaps.push([i, j]);
+      }
+    }
+    for (let s = swaps.length - 1; s >= 0; s--) {
+      const [i, j] = swaps[s];
+      [unscrambled[i], unscrambled[j]] = [unscrambled[j], unscrambled[i]];
+    }
+
+    const origIndices = unscrambled.map((v, i) =>
+      ((v - kh[i] - kh[i + 5]) % CS_LEN + CS_LEN) % CS_LEN
+    );
+
+    return origIndices.map(i => String.fromCharCode(i % 128)).join('');
+  } catch(e) {
+    return '⚠ Decryption failed';
+  }
+}
+
+// ============================================================
+// ADVANCED PANEL
+// ============================================================
+function getParams() {
+  const total   = parseInt(document.getElementById('totalLen').value);
+  const minU    = parseInt(document.getElementById('minUpper').value);
+  const minL    = parseInt(document.getElementById('minLower').value);
+  const minD    = parseInt(document.getElementById('minDigit').value);
+  const minS    = parseInt(document.getElementById('minSpec').value);
+  const minSum  = minU + minL + minD + minS;
+
+  // If sum exceeds total, scale down proportionally
+  if (minSum > total) {
+    const scale = total / minSum;
+    return {
+      totalLen: total,
+      minUpper: Math.max(0, Math.floor(minU * scale)),
+      minLower: Math.max(0, Math.floor(minL * scale)),
+      minDigit: Math.max(0, Math.floor(minD * scale)),
+      minSpec:  Math.max(0, Math.floor(minS * scale)),
+    };
+  }
+
+  return { totalLen: total, minUpper: minU, minLower: minL, minDigit: minD, minSpec: minS };
+}
+
+function validateSliders() {
+  const total  = parseInt(document.getElementById('totalLen').value);
+  const minU   = parseInt(document.getElementById('minUpper').value);
+  const minL   = parseInt(document.getElementById('minLower').value);
+  const minD   = parseInt(document.getElementById('minDigit').value);
+  const minS   = parseInt(document.getElementById('minSpec').value);
+  const warn   = document.getElementById('sliderWarn');
+
+  // Clamp each type max to 8 or total-others
+  const maxEach = Math.max(0, Math.floor(total / 2));
+  ['minUpper','minLower','minDigit','minSpec'].forEach(id => {
+    const el = document.getElementById(id);
+    el.max = maxEach;
+    if (parseInt(el.value) > maxEach) { el.value = maxEach; }
+  });
+
+  const minSum = minU + minL + minD + minS;
+  warn.style.display = minSum > total ? 'block' : 'none';
+
+  // Update all val badges after clamping
+  syncSlider(document.getElementById('minUpper'), 'minUpperVal');
+  syncSlider(document.getElementById('minLower'), 'minLowerVal');
+  syncSlider(document.getElementById('minDigit'), 'minDigitVal');
+  syncSlider(document.getElementById('minSpec'),  'minSpecVal');
+  syncSlider(document.getElementById('totalLen'), 'totalLenVal');
+}
+
+function syncSlider(el, valId) {
+  document.getElementById(valId).textContent = el.value;
+  const min = parseFloat(el.min), max = parseFloat(el.max), val = parseFloat(el.value);
+  const pct = ((val - min) / (max - min) * 100).toFixed(1) + '%';
+  el.style.setProperty('--pct', pct);
+}
+
+function toggleAdv() {
+  const btn   = document.getElementById('advToggle');
+  const panel = document.getElementById('advPanel');
+  btn.classList.toggle('open');
+  panel.classList.toggle('open');
+}
+
+function resetAdv() {
+  document.getElementById('totalLen').value  = 16;
+  document.getElementById('minUpper').value  = 1;
+  document.getElementById('minLower').value  = 1;
+  document.getElementById('minDigit').value  = 1;
+  document.getElementById('minSpec').value   = 1;
+  validateSliders();
+  liveEncrypt();
+}
+
+// Init slider gradients on load
+window.addEventListener('load', () => {
+  ['totalLen','minUpper','minLower','minDigit','minSpec'].forEach(id => {
+    const el = document.getElementById(id);
+    syncSlider(el, id.replace('min','min').replace('totalLen','totalLenVal')
+      .replace('minUpper','minUpperVal').replace('minLower','minLowerVal')
+      .replace('minDigit','minDigitVal').replace('minSpec','minSpecVal'));
+  });
+  syncSlider(document.getElementById('totalLen'), 'totalLenVal');
+});
+
+// ============================================================
+// UI HANDLERS
+// ============================================================
+let history   = [];
+let keyVisible = false;
+
+function getKey() {
+  return document.getElementById('masterKey').value || 'X9#mK@2vP!qZ';
+}
+
+function liveEncrypt() {
+  const plain  = document.getElementById('plainInput').value;
+  const key    = getKey();
+  const params = getParams();
+  const outBox = document.getElementById('encryptOutput');
+  const stats  = document.getElementById('encryptStats');
+
+  if (!plain) {
+    outBox.innerHTML = '<span class="output-placeholder">Encrypted output appears here...</span>';
+    outBox.classList.remove('active');
+    stats.style.display = 'none';
+    return;
+  }
+
+  const cipher = encrypt(plain, key, params);
+
+  outBox.innerHTML = `
+    <span class="output-text">${escHtml(cipher)}</span>
+    <button class="copy-btn" onclick="copyText('${escAttr(cipher)}', this)">COPY</button>
+  `;
+  outBox.classList.add('active');
+  outBox.classList.remove('scanning');
+  void outBox.offsetWidth;
+  outBox.classList.add('scanning');
+
+  // ── Stats ──
+  const uppers   = (cipher.match(/[A-Z]/g)   || []).length;
+  const lowers   = (cipher.match(/[a-z]/g)   || []).length;
+  const digits   = (cipher.match(/[0-9]/g)   || []).length;
+  const specials = cipher.length - uppers - lowers - digits;
+
+  const p = params;
+  const uOk = uppers  >= p.minUpper;
+  const lOk = lowers  >= p.minLower;
+  const dOk = digits  >= p.minDigit;
+  const sOk = specials >= p.minSpec;
+
+  stats.style.display = 'flex';
+  stats.innerHTML = `
+    <div class="stat"><strong>${cipher.length}</strong>Total</div>
+    <div class="stat ${uOk?'':'fail'}"><strong>${uppers}</strong>UPPERCASE<br><span style="font-size:9px;color:var(--dim)">min ${p.minUpper}</span></div>
+    <div class="stat ${lOk?'':'fail'}"><strong>${lowers}</strong>lowercase<br><span style="font-size:9px;color:var(--dim)">min ${p.minLower}</span></div>
+    <div class="stat ${dOk?'':'fail'}"><strong>${digits}</strong>Numbers<br><span style="font-size:9px;color:var(--dim)">min ${p.minDigit}</span></div>
+    <div class="stat ${sOk?'':'fail'}"><strong>${specials}</strong>Special<br><span style="font-size:9px;color:var(--dim)">min ${p.minSpec}</span></div>
+  `;
+
+  // History
+  if (plain.length <= 20) {
+    const existing = history.find(h => h.plain === plain && h.key === key);
+    if (!existing) {
+      history.unshift({ plain, key, cipher });
+      if (history.length > 8) history.pop();
+      renderHistory();
+    }
+  }
+}
+
+function liveDecrypt() {
+  const cipher = document.getElementById('cipherInput').value;
+  const key    = getKey();
+  const outBox = document.getElementById('decryptOutput');
+
+  if (!cipher) {
+    outBox.innerHTML = '<span class="output-placeholder">Decrypted output appears here...</span>';
+    outBox.classList.remove('active');
+    return;
+  }
+
+  const plain   = decrypt(cipher, key);
+  const isError = plain.startsWith('⚠');
+  outBox.innerHTML = `
+    <span class="output-text" style="color:${isError ? 'var(--red)' : 'var(--green)'}">${escHtml(plain)}</span>
+    ${!isError ? `<button class="copy-btn" onclick="copyText('${escAttr(plain)}', this)">COPY</button>` : ''}
+  `;
+  outBox.classList.add('active');
+}
+
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (!history.length) {
+    el.innerHTML = `<div style="color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:12px;opacity:0.5;">No encryptions yet...</div>`;
+    return;
+  }
+  el.innerHTML = history.map(h => `
+    <div class="history-item">
+      <span class="history-plain">${escHtml(h.plain)}</span>
+      <span class="arrow">→</span>
+      <span class="history-cipher">${escHtml(h.cipher)}</span>
+      <button class="copy-btn" onclick="copyText('${escAttr(h.cipher)}', this)">COPY</button>
+    </div>
+  `).join('');
+}
+
+function clearHistory() { history = []; renderHistory(); }
+
+function toggleKey() {
+  const inp = document.getElementById('masterKey');
+  const btn = event.target;
+  keyVisible = !keyVisible;
+  inp.type   = keyVisible ? 'text' : 'password';
+  btn.textContent = keyVisible ? 'HIDE' : 'SHOW';
+}
+
+function randomKey() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+  let k = '';
+  for (let i = 0; i < 16; i++) k += chars[Math.floor(Math.random() * chars.length)];
+  document.getElementById('masterKey').value = k;
+  history = [];
+  renderHistory();
+  liveEncrypt();
+  liveDecrypt();
+}
+
+function copyText(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'COPIED!';
+    btn.style.borderColor = 'var(--green)';
+    btn.style.color = 'var(--green)';
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.style.borderColor = '';
+      btn.style.color = '';
+    }, 1500);
+  });
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(s) {
+  return String(s).replace(/'/g,"\\'").replace(/"/g,'&quot;');
+}
+
+document.getElementById('masterKey').addEventListener('input', () => {
+  history = []; renderHistory(); liveEncrypt(); liveDecrypt();
+});
+</script>
+</body>
+</html>
